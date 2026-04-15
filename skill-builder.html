@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skill Template Builder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+const { useState, useCallback } = React;
+
+const TEMPLATES = [
+  {
+    id: "code-review", name: "Code Review", icon: "\uD83D\uDD0D",
+    desc: "Structured code review with security, performance, and quality checks",
+    template: (p) => `# Code Review Skill
+
+## Trigger
+When the user asks to "review code", "review my changes", or invokes /review.
+
+## Process
+1. **Identify changed files** \u2014 run \`git diff --name-only ${p.branch || "main"}...HEAD\`
+2. **For each file**, check:
+   - ${p.checks || "Security vulnerabilities, N+1 queries, missing error handling, type safety issues, code duplication"}
+3. **Rate each issue** as Critical / Warning / Suggestion
+4. **Run the test suite** \u2014 \`${p.testCmd || "npm run test"}\`
+5. **Summarize** findings in a table
+
+## Output Format
+| File | Issue | Severity | Suggestion |
+|------|-------|----------|------------|
+| ... | ... | ... | ... |
+
+## Rules
+${p.rules || "- Never approve code with any Critical issues\n- Always run tests before completing review\n- Check for consistent naming, proper error boundaries, no console.logs"}`
+  },
+  {
+    id: "deploy", name: "Deploy Checklist", icon: "\uD83D\uDE80",
+    desc: "Pre-deployment verification and deployment steps",
+    template: (p) => `# Deploy Skill
+
+## Trigger
+When the user says "deploy", "ship it", "push to production", or invokes /deploy.
+
+## Pre-Deploy Checks
+1. Run test suite: \`${p.testCmd || "npm run test"}\`
+2. Run linter: \`${p.lintCmd || "npm run lint"}\`
+3. Check for uncommitted changes: \`git status\`
+4. Verify branch is up to date: \`git pull origin ${p.branch || "main"}\`
+${p.extraChecks || "5. Run type check: `npx tsc --noEmit`\n6. Check bundle size: `npm run build`"}
+
+## Deploy Steps
+${p.deploySteps || "1. Create PR to main\n2. Wait for CI to pass\n3. Merge PR\n4. Verify deployment in staging\n5. Promote to production"}
+
+## Rollback Plan
+${p.rollback || "If issues detected:\n1. Revert the merge commit\n2. Push revert to main\n3. Verify rollback in production"}`
+  },
+  {
+    id: "techdebt", name: "Tech Debt Scanner", icon: "\uD83E\uDDF9",
+    desc: "End-of-session cleanup: find duplication, dead code, improvements",
+    template: (p) => `# Tech Debt Skill
+
+## Trigger
+When the user says "clean up", "find tech debt", "end of session cleanup", or invokes /techdebt.
+
+## Process
+1. **Scan recently changed files**: \`git diff --name-only HEAD~${p.commits || "5"}\`
+2. **For each file**, look for:
+   - Code duplication (extract to shared utilities)
+   - Dead code (unused imports, unreachable branches)
+   - TODO/FIXME/HACK comments
+   - Functions over ${p.maxLines || "50"} lines
+   - Files over ${p.maxFileLines || "300"} lines
+   - Missing or outdated documentation
+3. **Create a prioritized list** of improvements
+4. **Apply quick fixes** automatically (unused imports, formatting)
+5. **Log remaining items** to ${p.todoFile || ".claude/state/techdebt.md"}
+
+## Rules
+- Only touch files changed in recent commits
+- Don't refactor working code without tests
+- Keep changes small and focused`
+  },
+  {
+    id: "test-writer", name: "Test Writer", icon: "\uD83E\uDDEA",
+    desc: "Auto-generate tests for new or changed code",
+    template: (p) => `# Test Writer Skill
+
+## Trigger
+When the user says "write tests", "add tests", "test this", or invokes /test.
+
+## Process
+1. **Identify target**: find the file/function to test
+2. **Analyze**: read the code, understand inputs/outputs/side effects
+3. **Generate tests** using ${p.framework || "Jest + React Testing Library"}:
+   - Happy path (expected behavior)
+   - Edge cases (empty inputs, null values, boundaries)
+   - Error cases (invalid inputs, network failures)
+   - ${p.extraCases || "Integration tests for API endpoints"}
+4. **Place test file**: ${p.testLocation || "co-located as __tests__/[filename].test.ts"}
+5. **Run tests**: \`${p.testCmd || "npm run test"}\`
+6. **Fix any failures**
+
+## Conventions
+${p.conventions || "- Describe blocks mirror the module structure\n- Use descriptive test names: 'should [expected behavior] when [condition]'\n- Mock external dependencies, don't mock internal utils\n- Aim for 80%+ coverage on new code"}`
+  },
+  {
+    id: "pr-prep", name: "PR Preparation", icon: "\uD83D\uDCCB",
+    desc: "Prepare a clean, well-documented pull request",
+    template: (p) => `# PR Preparation Skill
+
+## Trigger
+When the user says "prepare PR", "ready for review", or invokes /pr.
+
+## Process
+1. **Clean up commits**: squash fixup commits, write clear messages
+2. **Run all checks**:
+   - \`${p.testCmd || "npm run test"}\`
+   - \`${p.lintCmd || "npm run lint"}\`
+   - \`${p.typeCheck || "npx tsc --noEmit"}\`
+3. **Generate PR description**:
+   - Summary of changes (what and why)
+   - List of files changed with brief explanations
+   - Testing done
+   - Screenshots if UI changes
+   - Breaking changes (if any)
+4. **Self-review**: scan diff for debug code, console.logs, commented-out code
+5. **Create PR** via GitHub MCP
+
+## PR Template
+\`\`\`markdown
+## What
+[Brief description of the change]
+
+## Why
+[Context: ticket link, problem being solved]
+
+## Changes
+[File-by-file summary]
+
+## Testing
+- [ ] Unit tests pass
+- [ ] Manual testing done
+- [ ] ${p.extraChecks || "No breaking changes"}
+
+## Notes for Reviewers
+[Anything reviewers should know]
+\`\`\``
+  },
+  {
+    id: "custom", name: "Custom Skill", icon: "\u26A1",
+    desc: "Build your own skill from scratch",
+    template: (p) => `# ${p.name || "Custom"} Skill
+
+## Trigger
+When the user says "${p.trigger || "invoke this skill"}" or invokes /${p.slash || "custom"}.
+
+## Process
+${p.steps || "1. Step one\n2. Step two\n3. Step three"}
+
+## Rules
+${p.rules || "- Rule one\n- Rule two"}
+
+## Output
+${p.output || "Describe expected output format here."}`
+  }
+];
+
+const paramFields = {
+  "code-review": [
+    { key: "branch", label: "Main branch", ph: "main" },
+    { key: "checks", label: "What to check for", ph: "Security, N+1 queries, error handling, type safety, duplication", area: true },
+    { key: "testCmd", label: "Test command", ph: "npm run test" },
+    { key: "rules", label: "Review rules", ph: "- Never approve Critical issues\n- Always run tests first", area: true },
+  ],
+  "deploy": [
+    { key: "testCmd", label: "Test command", ph: "npm run test" },
+    { key: "lintCmd", label: "Lint command", ph: "npm run lint" },
+    { key: "branch", label: "Main branch", ph: "main" },
+    { key: "deploySteps", label: "Deploy steps", ph: "1. Create PR\n2. Wait for CI\n3. Merge\n4. Verify staging\n5. Promote to prod", area: true },
+    { key: "rollback", label: "Rollback plan", ph: "1. Revert merge commit\n2. Push revert\n3. Verify", area: true },
+  ],
+  "techdebt": [
+    { key: "commits", label: "Commits to scan", ph: "5" },
+    { key: "maxLines", label: "Max function lines", ph: "50" },
+    { key: "maxFileLines", label: "Max file lines", ph: "300" },
+    { key: "todoFile", label: "Tech debt log file", ph: ".claude/state/techdebt.md" },
+  ],
+  "test-writer": [
+    { key: "framework", label: "Test framework", ph: "Jest + React Testing Library" },
+    { key: "testCmd", label: "Test command", ph: "npm run test" },
+    { key: "testLocation", label: "Test file location", ph: "__tests__/[filename].test.ts" },
+    { key: "conventions", label: "Test conventions", ph: "- Descriptive names\n- Mock externals only\n- 80%+ coverage", area: true },
+  ],
+  "pr-prep": [
+    { key: "testCmd", label: "Test command", ph: "npm run test" },
+    { key: "lintCmd", label: "Lint command", ph: "npm run lint" },
+    { key: "typeCheck", label: "Type check command", ph: "npx tsc --noEmit" },
+  ],
+  "custom": [
+    { key: "name", label: "Skill name", ph: "My Skill" },
+    { key: "trigger", label: "Trigger phrase", ph: "do the thing" },
+    { key: "slash", label: "Slash command", ph: "myskill" },
+    { key: "steps", label: "Process steps", ph: "1. First step\n2. Second step", area: true },
+    { key: "rules", label: "Rules", ph: "- Rule one\n- Rule two", area: true },
+    { key: "output", label: "Expected output", ph: "Describe output format", area: true },
+  ],
+};
+
+function SkillBuilder() {
+  const [selected, setSelected] = useState(null);
+  const [params, setParams] = useState({});
+  const [copied, setCopied] = useState(false);
+
+  const tpl = TEMPLATES.find(t => t.id === selected);
+  const output = tpl ? tpl.template(params) : "";
+
+  const copy = useCallback(async () => {
+    try { await navigator.clipboard.writeText(output); } catch {}
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }, [output]);
+
+  const download = useCallback(() => {
+    const blob = new Blob([output], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "skill.md";
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [output]);
+
+  return (
+    <div className="min-h-screen bg-stone-50" style={{ fontFamily: "system-ui, sans-serif" }}>
+      <div className="bg-stone-900 px-5 py-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-xl font-bold text-stone-100 tracking-tight">Skill Template Builder</h1>
+              <p className="text-stone-400 text-xs mt-0.5">Pick a template, customize, copy the markdown, save as .claude/skills/name/skill.md</p>
+            </div>
+            <a href="index.html" className="text-xs text-stone-400 hover:text-stone-200 transition-colors">&larr; All Tools</a>
+          </div>
+        </div>
+      </div>
+
+      {!selected ? (
+        <div className="max-w-2xl mx-auto px-5 py-6 grid grid-cols-2 gap-3">
+          {TEMPLATES.map(t => (
+            <button key={t.id} onClick={() => { setSelected(t.id); setParams({}); }} className="text-left bg-white rounded-xl border border-stone-200 p-4 hover:border-stone-400 hover:shadow-sm transition-all">
+              <span className="text-2xl">{t.icon}</span>
+              <h3 className="text-sm font-bold text-stone-800 mt-2">{t.name}</h3>
+              <p className="text-xs text-stone-500 mt-1 leading-relaxed">{t.desc}</p>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="max-w-2xl mx-auto px-5 py-5">
+          <div className="flex items-center gap-3 mb-4">
+            <button onClick={() => setSelected(null)} className="text-xs text-stone-500 hover:text-stone-800 flex items-center gap-1">&larr; Back</button>
+            <span className="text-lg">{tpl.icon}</span>
+            <h2 className="text-base font-bold text-stone-800">{tpl.name}</h2>
+            <div className="flex-1" />
+            <button onClick={download} className="px-3 py-1 rounded-full text-xs font-medium bg-stone-700 text-white hover:bg-stone-600 transition-colors">Download .md</button>
+            <button onClick={copy} className="px-3 py-1 rounded-full text-xs font-medium text-white" style={{ background: copied ? "#2D7A5F" : "#C44D38" }}>{copied ? "Copied!" : "Copy Markdown"}</button>
+          </div>
+
+          <div className="space-y-3 mb-5">
+            {(paramFields[selected] || []).map(f => (
+              <div key={f.key}>
+                <label className="block text-xs font-semibold text-stone-700 mb-1">{f.label}</label>
+                {f.area ? (
+                  <textarea value={params[f.key] || ""} onChange={e => setParams(p => ({ ...p, [f.key]: e.target.value }))} placeholder={f.ph} rows={3} className="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-400 resize-y" style={{ fontFamily: "monospace" }} />
+                ) : (
+                  <input value={params[f.key] || ""} onChange={e => setParams(p => ({ ...p, [f.key]: e.target.value }))} placeholder={f.ph} className="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-400" />
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="bg-stone-900 rounded-xl p-5 overflow-auto">
+            <pre className="text-xs text-stone-200 whitespace-pre-wrap" style={{ fontFamily: "monospace", lineHeight: 1.65 }}>{output}</pre>
+          </div>
+          <p className="text-xs text-stone-400 mt-2 text-center">Save as <code className="bg-stone-200 px-1 py-0.5 rounded text-stone-600">.claude/skills/{selected}/skill.md</code></p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<SkillBuilder />);
+  </script>
+</body>
+</html>

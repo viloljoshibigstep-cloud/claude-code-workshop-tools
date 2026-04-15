@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude Code Workshop Tools</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+  </style>
+</head>
+<body class="min-h-screen bg-stone-50">
+  <div class="bg-stone-900 text-stone-100 px-6 py-10">
+    <div class="max-w-2xl mx-auto text-center">
+      <h1 class="text-3xl font-bold tracking-tight">Claude Code Workshop Tools</h1>
+      <p class="text-stone-400 text-sm mt-2">Interactive tools to help your team get the most out of Claude Code. Pick a tool below.</p>
+    </div>
+  </div>
+
+  <div class="max-w-2xl mx-auto px-6 py-10 space-y-4">
+    <a href="cheatsheet.html" class="card block bg-white rounded-xl border border-stone-200 p-6 transition-all duration-200">
+      <div class="flex items-start gap-4">
+        <div class="text-3xl flex-shrink-0 w-12 h-12 bg-red-50 rounded-lg flex items-center justify-center">
+          <span class="text-red-500 text-xl font-bold">#</span>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-stone-800">Cheat Sheet</h2>
+          <p class="text-sm text-stone-500 mt-1 leading-relaxed">Searchable reference for all Claude Code commands, keyboard shortcuts, model strategies, MCP servers, and pro prompting patterns. Filter by tag, copy any command with one click.</p>
+          <div class="flex gap-1.5 mt-3">
+            <span class="text-xs px-2 py-0.5 rounded-full" style="background:#FEF3F0;color:#C44D38">commands</span>
+            <span class="text-xs px-2 py-0.5 rounded-full" style="background:#EDF7F2;color:#2D7A5F">shortcuts</span>
+            <span class="text-xs px-2 py-0.5 rounded-full" style="background:#F5F0F8;color:#7B5EA7">models</span>
+          </div>
+        </div>
+      </div>
+    </a>
+
+    <a href="claudemd-generator.html" class="card block bg-white rounded-xl border border-stone-200 p-6 transition-all duration-200">
+      <div class="flex items-start gap-4">
+        <div class="text-3xl flex-shrink-0 w-12 h-12 bg-amber-50 rounded-lg flex items-center justify-center">
+          <span class="text-amber-600 text-xl font-bold">M</span>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-stone-800">CLAUDE.md Generator</h2>
+          <p class="text-sm text-stone-500 mt-1 leading-relaxed">Step-by-step form to build a complete CLAUDE.md file for your project. Fill in tech stack, architecture, conventions, and rules — get a ready-to-commit markdown file.</p>
+          <div class="flex gap-1.5 mt-3">
+            <span class="text-xs px-2 py-0.5 rounded-full" style="background:#F5F3EE;color:#6B5E4A">config</span>
+            <span class="text-xs px-2 py-0.5 rounded-full" style="background:#EFF4F9;color:#4A7FB5">markdown</span>
+            <span class="text-xs px-2 py-0.5 rounded-full" style="background:#EDF7F2;color:#2D7A5F">onboarding</span>
+          </div>
+        </div>
+      </div>
+    </a>
+
+    <a href="skill-builder.html" class="card block bg-white rounded-xl border border-stone-200 p-6 transition-all duration-200">
+      <div class="flex items-start gap-4">
+        <div class="text-3xl flex-shrink-0 w-12 h-12 bg-emerald-50 rounded-lg flex items-center justify-center">
+          <span class="text-emerald-600 text-xl font-bold">S</span>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-stone-800">Skill Template Builder</h2>
+          <p class="text-sm text-stone-500 mt-1 leading-relaxed">Choose from 6 skill templates (Code Review, Deploy, Tech Debt, Test Writer, PR Prep, Custom). Customize parameters and get a ready-to-save skill.md file.</p>
+          <div class="flex gap-1.5 mt-3">
+            <span class="text-xs px-2 py-0.5 rounded-full" style="background:#FEF3F0;color:#C44D38">skills</span>
+            <span class="text-xs px-2 py-0.5 rounded-full" style="background:#F5F3EE;color:#6B5E4A">automation</span>
+            <span class="text-xs px-2 py-0.5 rounded-full" style="background:#EDF7F2;color:#2D7A5F">templates</span>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <footer class="text-center text-xs text-stone-400 py-6 border-t border-stone-200">
+    Built for the Antigravity team &mdash; Claude Code Workshop Tools
+  </footer>
+</body>
+</html>

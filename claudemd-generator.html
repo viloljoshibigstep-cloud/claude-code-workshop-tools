@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLAUDE.md Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+const { useState, useCallback } = React;
+
+const SECTIONS = [
+  { key: "name", label: "Project Name", placeholder: "e.g. acme-dashboard", type: "input" },
+  { key: "stack", label: "Tech Stack", placeholder: "e.g. Next.js 14, TypeScript, Prisma, PostgreSQL, Tailwind", type: "input" },
+  { key: "arch", label: "Architecture Overview", placeholder: "Describe how your app is structured (e.g. monorepo, feature-based folders, API routes in /api, components in /components)", type: "textarea" },
+  { key: "structure", label: "Key File Paths", placeholder: "e.g.\nsrc/app/ \u2014 pages and layouts\nsrc/components/ \u2014 shared UI\nsrc/lib/ \u2014 utilities and helpers\nsrc/db/ \u2014 Prisma schema and migrations", type: "textarea" },
+  { key: "commands", label: "Common Commands", placeholder: "e.g.\nnpm run dev \u2014 start dev server\nnpm run test \u2014 run test suite\nnpm run lint \u2014 lint and format\nnpx prisma migrate dev \u2014 run migrations", type: "textarea" },
+  { key: "conventions", label: "Coding Conventions", placeholder: "e.g.\n- Use TypeScript strict mode, no `any` types\n- Functional components with hooks only\n- Use server components by default\n- Error boundaries on every page route", type: "textarea" },
+  { key: "donts", label: "\"Do Not\" Rules", placeholder: "e.g.\n- Never use console.log in production code\n- Don't create files over 300 lines\n- Don't add new dependencies without checking existing ones\n- Never commit .env files", type: "textarea" },
+  { key: "mistakes", label: "Repeated Mistakes to Avoid", placeholder: "e.g.\n- Claude tends to forget to run tests after changes\n- Claude sometimes uses class components instead of functional\n- Claude adds unnecessary try/catch blocks", type: "textarea" },
+  { key: "testing", label: "Testing Strategy", placeholder: "e.g.\n- Jest + React Testing Library for unit tests\n- Test files co-located as __tests__/\n- Run full suite before any PR", type: "textarea" },
+  { key: "notes", label: "Additional Notes / Links", placeholder: "e.g.\n- See .claude/docs/ for architecture decisions\n- See .claude/skills/ for reusable workflows\n- API docs: https://docs.internal.com", type: "textarea" }
+];
+
+function generateMarkdown(data) {
+  const lines = [];
+  lines.push("# " + (data.name || "Project") + " \u2014 CLAUDE.md");
+  lines.push("");
+  lines.push("> This file is read by Claude Code at the start of every session.");
+  lines.push("> Keep it updated. Every correction \u2192 a CLAUDE.md update.");
+  lines.push("");
+
+  if (data.stack) {
+    lines.push("## Tech Stack");
+    lines.push(data.stack);
+    lines.push("");
+  }
+  if (data.arch) {
+    lines.push("## Architecture");
+    lines.push(data.arch);
+    lines.push("");
+  }
+  if (data.structure) {
+    lines.push("## File Structure");
+    lines.push("```");
+    lines.push(data.structure);
+    lines.push("```");
+    lines.push("");
+  }
+  if (data.commands) {
+    lines.push("## Commands");
+    lines.push("```bash");
+    lines.push(data.commands);
+    lines.push("```");
+    lines.push("");
+  }
+  if (data.conventions) {
+    lines.push("## Conventions");
+    lines.push(data.conventions);
+    lines.push("");
+  }
+  if (data.donts) {
+    lines.push("## Do NOT");
+    lines.push(data.donts);
+    lines.push("");
+  }
+  if (data.mistakes) {
+    lines.push("## Known Mistakes to Watch For");
+    lines.push(data.mistakes);
+    lines.push("");
+  }
+  if (data.testing) {
+    lines.push("## Testing");
+    lines.push(data.testing);
+    lines.push("");
+  }
+  if (data.notes) {
+    lines.push("## Notes & References");
+    lines.push(data.notes);
+    lines.push("");
+  }
+  lines.push("---");
+  lines.push("*Generated with the Claude Code Workshop CLAUDE.md Builder*");
+  return lines.join("\n");
+}
+
+function ClaudeMdGenerator() {
+  const [data, setData] = useState({});
+  const [copied, setCopied] = useState(false);
+  const [view, setView] = useState("form");
+
+  const update = useCallback((key, val) => {
+    setData(prev => ({ ...prev, [key]: val }));
+  }, []);
+
+  const markdown = generateMarkdown(data);
+
+  const copy = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(markdown);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = markdown;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  }, [markdown]);
+
+  const download = useCallback(() => {
+    const blob = new Blob([markdown], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "CLAUDE.md";
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [markdown]);
+
+  const filled = Object.values(data).filter(v => v && v.trim()).length;
+  const pct = Math.round((filled / SECTIONS.length) * 100);
+
+  return (
+    <div className="min-h-screen bg-stone-50" style={{ fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
+      <div className="bg-stone-900 text-stone-100 px-6 py-5">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">CLAUDE.md Generator</h1>
+              <p className="text-stone-400 text-sm mt-1">Fill in your project details &rarr; get a ready-to-use CLAUDE.md file</p>
+            </div>
+            <a href="index.html" className="text-xs text-stone-400 hover:text-stone-200 transition-colors">&larr; All Tools</a>
+          </div>
+          <div className="mt-3 flex items-center gap-3">
+            <div className="flex-1 h-1.5 bg-stone-700 rounded-full overflow-hidden">
+              <div className="h-full rounded-full transition-all duration-500" style={{ width: pct + "%", background: pct === 100 ? "#2D7A5F" : "#C44D38" }} />
+            </div>
+            <span className="text-xs text-stone-400 tabular-nums">{filled}/{SECTIONS.length} sections</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="sticky top-0 z-10 bg-stone-100 border-b border-stone-200 px-6 py-2">
+        <div className="max-w-2xl mx-auto flex gap-1">
+          <button onClick={() => setView("form")} className={"px-4 py-1.5 rounded-full text-sm font-medium transition-colors " + (view === "form" ? "bg-stone-900 text-white" : "text-stone-500 hover:bg-stone-200")}>Edit</button>
+          <button onClick={() => setView("preview")} className={"px-4 py-1.5 rounded-full text-sm font-medium transition-colors " + (view === "preview" ? "bg-stone-900 text-white" : "text-stone-500 hover:bg-stone-200")}>Preview</button>
+          <div className="flex-1" />
+          <button onClick={download} className="px-4 py-1.5 rounded-full text-sm font-medium bg-stone-700 text-white hover:bg-stone-600 transition-colors">Download .md</button>
+          <button onClick={copy} className="px-4 py-1.5 rounded-full text-sm font-medium transition-colors text-white" style={{ background: copied ? "#2D7A5F" : "#C44D38" }}>{copied ? "Copied!" : "Copy Markdown"}</button>
+        </div>
+      </div>
+
+      {view === "form" ? (
+        <div className="max-w-2xl mx-auto px-6 py-6 space-y-5">
+          {SECTIONS.map(s => (
+            <div key={s.key}>
+              <label className="block text-sm font-semibold text-stone-800 mb-1.5">{s.label}</label>
+              {s.type === "input" ? (
+                <input value={data[s.key] || ""} onChange={e => update(s.key, e.target.value)} placeholder={s.placeholder} className="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-400 focus:border-transparent" />
+              ) : (
+                <textarea value={data[s.key] || ""} onChange={e => update(s.key, e.target.value)} placeholder={s.placeholder} rows={5} className="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-400 focus:border-transparent resize-y" style={{ fontFamily: "monospace", fontSize: "12px", lineHeight: "1.6" }} />
+              )}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="max-w-2xl mx-auto px-6 py-6">
+          <div className="bg-stone-900 rounded-xl p-6 overflow-auto">
+            <pre className="text-sm text-stone-200 whitespace-pre-wrap" style={{ fontFamily: "monospace", lineHeight: "1.65" }}>{markdown}</pre>
+          </div>
+          <p className="text-xs text-stone-400 mt-3 text-center">Save as <code className="bg-stone-200 px-1 py-0.5 rounded text-stone-600">CLAUDE.md</code> in your project root and commit to git.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<ClaudeMdGenerator />);
+  </script>
+</body>
+</html>
